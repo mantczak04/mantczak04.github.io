@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=robots content="noindex"><title>Private</title><link rel=stylesheet href="/style.css">
+<nav><a href="/">← Public site</a></nav><hr>
+<div id=gate><p>Enter PIN:</p><input id=pin type=password inputmode=numeric autofocus><button onclick=unlock()>Go</button></div>
+<div id=content hidden>
+<h1>Bucket list</h1>
+<ul id=bucket></ul>
+<h1>Places I've been</h1>
+<ul id=places></ul>
+</div>
+<script>
+// SHA-256 of the PIN. Default PIN is 1234. Change: echo -n 5678 | sha256sum
+const HASH="03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+const bucket=[["See the northern lights",false],["Visit Japan",false],["Run a marathon",false]];
+const places=["Prague, Czechia","Lisbon, Portugal"];
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function unlock(){if(await sha(pin.value)!==HASH){pin.value="";return}
+ gate.hidden=true;content.hidden=false;
+ bucket.forEach(([t,d])=>bucketEl().insertAdjacentHTML("beforeend",`<li class="${d?"done":""}">${t}</li>`));
+ places.forEach(p=>document.getElementById("places").insertAdjacentHTML("beforeend",`<li>${p}</li>`))}
+const bucketEl=()=>document.getElementById("bucket");
+pin.addEventListener("keydown",e=>e.key==="Enter"&&unlock());
+</script>
